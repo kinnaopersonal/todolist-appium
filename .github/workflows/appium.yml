@@ -1,14 +1,9 @@
 name: Appium tests
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    - cron: '0 5 * * *'
   workflow_dispatch:
-    inputs:
-      app_ref:
-        description: "Branch/ tag/ SHA"
-        default: main
 
 concurrency:
   group: appium-${{ github.ref }}
