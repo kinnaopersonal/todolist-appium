@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Todo app suite">
+    <test name="Todo tests">
+        <packages>
+            <package name="tests.*"/>
+        </packages>
+    </test>
+</suite>

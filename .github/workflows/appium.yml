@@ -1,0 +1,27 @@
+name: Appium tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: "Branch/ tag/ SHA"
+        default: main
+
+concurrency:
+  group: appium-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appium:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    uses: ./.github/workflows/appium-reusable.yml
+    with:
+      platform: ${{ matrix.platform }}
+      app_ref: ${{ inputs.app_ref || 'main' }}
+      tests_ref: ${{ github.sha }}
