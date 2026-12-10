@@ -13,10 +13,10 @@ on:
         default: main
       app_repo:
         type: string
-        default: https://github.com/kinnaopersonal/todolist
+        default: kinnaopersonal/todolist
       tests_repo:
         type: string
-        default: https://github.com/kinnaopersonal/todolist-appium
+        default: kinnaopersonal/todolist-appium
       tests_ref:
         type: string
         default: main
