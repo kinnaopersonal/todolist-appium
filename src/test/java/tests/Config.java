@@ -15,7 +15,7 @@ public class Config {
     public static String platform() {
         String p = get("platform", "PLATFORM", "android").toLowerCase();
         if (!p.equals("android") && !p.equals("ios")) {
-            throw new IllegalArgumentException("platform має бути android або ios, а не: " + p);
+            throw new IllegalArgumentException("platform must be android or ios, but not: " + p);
         }
         return p;
     }

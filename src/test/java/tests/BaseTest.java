@@ -70,6 +70,9 @@ public class BaseTest {
         if (Config.iosPlatformVersion() != null) {
             options.setPlatformVersion(Config.iosPlatformVersion());
         }
+        options.setCapability("appium:simulatorStartupTimeout", 600_000);
+        options.setCapability("appium:shutdownOtherSimulators", false);
+        options.setCapability("appium:isHeadless", true);
         return new IOSDriver(url, options);
     }
 
