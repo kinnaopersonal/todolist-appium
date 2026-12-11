@@ -14,6 +14,12 @@ for i in {1..30}; do
   sleep 2
 done
 
+if [ "$PLATFORM" = "android" ]; then
+  adb wait-for-device
+  until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
+  sleep 20
+fi
+
 mvn -B test \
   -Dplatform="$PLATFORM" \
   -Dapp.path="$APP_PATH" \

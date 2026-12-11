@@ -1,5 +1,6 @@
 package tests;
 
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.android.options.UiAutomator2Options;
@@ -27,6 +28,7 @@ public class BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void setUp() throws MalformedURLException {
         driver = createDriver();
+        dismissAnrIfPresent();
     }
 
     @AfterMethod(alwaysRun = true)
@@ -50,6 +52,12 @@ public class BaseTest {
                 .setDeviceName(Config.androidDeviceName())
                 .setAutoGrantPermissions(true);
         options.setCapability("appium:settings[disableIdLocatorAutocompletion]", true);
+        options.setCapability("appium:ignoreUnimportantViews", true);
+        options.setCapability("appium:disableWindowAnimation", true);
+        options.setCapability("appium:uiautomator2ServerLaunchTimeout", 120_000);
+        options.setCapability("appium:uiautomator2ServerInstallTimeout", 120_000);
+        options.setCapability("appium:adbExecTimeout", 120_000);
+        options.setCapability("appium:autoGrantPermissions", true);
 
         if (Config.androidUdid() != null) {
             options.setUdid(Config.androidUdid());
@@ -84,6 +92,22 @@ public class BaseTest {
             Files.write(dir.resolve(Config.platform() + "-" + testName + ".png"), png);
         } catch (IOException | RuntimeException e) {
             System.err.println("Screenshot couldn't be saved: " + e.getMessage());
+        }
+    }
+
+    private void dismissAnrIfPresent() {
+        if (Config.isIos()) return;
+        try {
+            var waitBtn = driver.findElements(
+                    AppiumBy.xpath("//*[@resource-id='android:id/aerr_wait' or @text='Wait']"));
+            if (!waitBtn.isEmpty()) {
+                waitBtn.get(0).click();
+                return;
+            }
+            var close = driver.findElements(
+                    AppiumBy.xpath("//*[@resource-id='android:id/aerr_close' or @text='Close app']"));
+            if (!close.isEmpty()) close.get(0).click();
+        } catch (RuntimeException ignored) {
         }
     }
 }

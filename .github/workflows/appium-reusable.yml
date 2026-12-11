@@ -114,7 +114,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          disable-spellchecker: true
+          emulator-boot-timeout: 600
           working-directory: tests
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: ./ci/run-appium-tests.sh
 
       - name: Run tests (iOS simulator)
