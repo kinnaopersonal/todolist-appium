@@ -19,7 +19,7 @@ on:
 
 jobs:
   appium:
-    name: Appium ${{ inputs.platform }}
+    name: run on ${{ inputs.platform }}
     runs-on: ${{ inputs.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 60
     env:

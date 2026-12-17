@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  ios:
+  tests:
     uses: ./.github/workflows/appium-reusable.yml
     with:
       platform: ios
