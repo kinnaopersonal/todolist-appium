@@ -1,0 +1,13 @@
+name: Appium tests on Android
+
+on:
+  schedule:
+    - cron: '17 4 * * 0'
+  workflow_dispatch:
+
+jobs:
+  ios:
+    uses: ./.github/workflows/appium-reusable.yml
+    with:
+      platform: android
+      tests_ref: ${{ github.sha }}

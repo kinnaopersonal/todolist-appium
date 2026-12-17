@@ -7,10 +7,6 @@ on:
         description: "android OR ios"
         type: string
         required: true
-      app_ref:
-        description: "Branch/ tag/ SHA"
-        type: string
-        default: main
       app_repo:
         type: string
         default: kinnaopersonal/todolist
@@ -40,7 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ inputs.app_repo }}
-          ref: ${{ inputs.app_ref }}
+          ref: main
           path: app
 
       - uses: actions/setup-java@v4
