@@ -11,3 +11,4 @@ jobs:
     with:
       platform: ios
       tests_ref: ${{ github.sha }}
+    secrets: inherit

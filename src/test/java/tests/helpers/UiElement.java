@@ -1,4 +1,4 @@
-package tests;
+package tests.helpers;
 
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
@@ -36,5 +36,11 @@ public class UiElement {
 
     public void click() {
         find().click();
+    }
+
+    public void fill(String value) {
+        WebElement element = find();
+        element.click();
+        element.sendKeys(value);
     }
 }

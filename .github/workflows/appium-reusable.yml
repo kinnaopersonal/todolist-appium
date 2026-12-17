@@ -16,6 +16,9 @@ on:
       tests_ref:
         type: string
         default: main
+    secrets:
+      DEMO_USER_PASSWORD:
+        required: true
 
 jobs:
   appium:
@@ -24,6 +27,7 @@ jobs:
     timeout-minutes: 60
     env:
       PLATFORM: ${{ inputs.platform }}
+      DEMO_USER_PASSWORD: ${{ secrets.DEMO_USER_PASSWORD }}
     steps:
       - name: Checkout tests
         uses: actions/checkout@v4
@@ -126,6 +130,5 @@ jobs:
         with:
           name: appium-reports-${{ inputs.platform }}
           path: |
-            tests/appium.log
             tests/target/surefire-reports/
             tests/target/screenshots/
