@@ -36,7 +36,7 @@ Because of this, the same code works on a laptop (defaults + `local.properties`)
 ci/
   run-appium-tests.sh   # starts Appium, waits for it, runs mvn test (used by CI)
 src/test/java/tests/
-  Config.java           # settings lookup (system props, env vars, local.properties)
+  helpers/Congig.java   # settings lookup (system props, env vars, local.properties)
   BaseTest.java         # driver creation, screenshot on failure
   ...Test.java          # test classes
 src/test/resources/

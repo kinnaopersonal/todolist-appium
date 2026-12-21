@@ -6,6 +6,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import tests.helpers.testsRunner.ConfigFactory;
 
 import java.time.Duration;
 
@@ -19,7 +20,7 @@ public class UiElement {
     }
 
     private WebElement find() {
-        return new WebDriverWait(driver, Duration.ofSeconds(10))
+        return new WebDriverWait(driver, Duration.ofSeconds(ConfigFactory.get().appiumTimeout()))
                 .until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 

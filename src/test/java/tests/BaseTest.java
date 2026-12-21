@@ -11,6 +11,7 @@ import org.openqa.selenium.TakesScreenshot;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import tests.helpers.testsRunner.ConfigFactory;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -42,15 +43,18 @@ public class BaseTest {
     }
 
     private static AppiumDriver createDriver() throws MalformedURLException {
-        URL url = URI.create(Config.appiumUrl()).toURL();
-        return Config.isIos() ? createIosDriver(url) : createAndroidDriver(url);
+        URL url = URI.create(ConfigFactory.get().appiumUrl()).toURL();
+        return ConfigFactory.get().platform().equalsIgnoreCase("ios") ? createIosDriver(url) : createAndroidDriver(url);
     }
 
     private static AppiumDriver createAndroidDriver(URL url) {
         var options = new UiAutomator2Options()
-                .setApp(Config.appPath())
-                .setDeviceName(Config.androidDeviceName())
+                .setApp(ConfigFactory.get().appPath("android"))
                 .setAutoGrantPermissions(true);
+        String deviceName = String.valueOf(ConfigFactory.get().deviceName("android"));
+        if (!deviceName.isEmpty()) {
+            options.setDeviceName(deviceName);
+        }
         options.setCapability("appium:settings[disableIdLocatorAutocompletion]", true);
         options.setCapability("appium:ignoreUnimportantViews", true);
         options.setCapability("appium:disableWindowAnimation", true);
@@ -59,25 +63,31 @@ public class BaseTest {
         options.setCapability("appium:adbExecTimeout", 120_000);
         options.setCapability("appium:autoGrantPermissions", true);
 
-        if (Config.androidUdid() != null) {
+        /* if (Config.androidUdid() != null) {
             options.setUdid(Config.androidUdid());
-        }
+        } */
         return new AndroidDriver(url, options);
     }
 
     private static AppiumDriver createIosDriver(URL url) {
         var options = new XCUITestOptions()
-                .setApp(Config.appPath())
-                .setDeviceName(Config.iosDeviceName())
+                .setApp(ConfigFactory.get().appPath("ios"))
                 .setWdaLaunchTimeout(Duration.ofMinutes(5))
                 .setAutoAcceptAlerts(true);
 
-        if (Config.iosUdid() != null) {
-            options.setUdid(Config.iosUdid());
+        String deviceName = String.valueOf(ConfigFactory.get().deviceName("ios"));
+        if (!deviceName.isEmpty()) {
+            options.setDeviceName(deviceName);
         }
-        if (Config.iosPlatformVersion() != null) {
+
+        String udid = String.valueOf(ConfigFactory.get().simulatorUdid());
+        if (!udid.isEmpty()) {
+            options.setUdid(udid);
+        }
+
+        /* if (Config.iosPlatformVersion() != null) {
             options.setPlatformVersion(Config.iosPlatformVersion());
-        }
+        } */
         options.setCapability("appium:simulatorStartupTimeout", 600_000);
         options.setCapability("appium:shutdownOtherSimulators", false);
         options.setCapability("appium:isHeadless", true);
@@ -89,14 +99,14 @@ public class BaseTest {
             byte[] png = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
             Path dir = Paths.get("target", "screenshots");
             Files.createDirectories(dir);
-            Files.write(dir.resolve(Config.platform() + "-" + testName + ".png"), png);
+            Files.write(dir.resolve(ConfigFactory.get().platform() + "-" + testName + ".png"), png);
         } catch (IOException | RuntimeException e) {
             System.err.println("Screenshot couldn't be saved: " + e.getMessage());
         }
     }
 
     private void dismissAnrIfPresent() {
-        if (Config.isIos()) return;
+        if (ConfigFactory.get().platform().equalsIgnoreCase("ios")) return;
         try {
             var waitBtn = driver.findElements(
                     AppiumBy.xpath("//*[@resource-id='android:id/aerr_wait' or @text='Wait']"));

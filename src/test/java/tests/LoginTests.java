@@ -3,14 +3,15 @@ package tests;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import tests.helpers.UserManagement;
+import tests.helpers.testsRunner.ConfigFactory;
 import tests.screens.LoginScreen;
 import tests.screens.ToDoListScreen;
 
 public class LoginTests extends BaseTest {
-    private final String demoUserName = "jonny";
-    private final String demoUserPassword = Config.demoUserPassword();
-    private final String demoUserFullName = "John West";
-
+    private final String demoUserName = ConfigFactory.get().demoUsername();
+    private final String demoUserPassword = ConfigFactory.get().demoUserPassword();
+    private final String demoUserFullName = ConfigFactory.get().demoUserFullName();
     @DataProvider(name = "loginErrors")
     public Object[][] provideLoginData() {
         return new Object[][] {
@@ -42,5 +43,19 @@ public class LoginTests extends BaseTest {
         ToDoListScreen toDoListScreen = new ToDoListScreen(driver);
 
         Assert.assertEquals(toDoListScreen.titleText.text(), demoUserFullName);
+    }
+
+    @Test(description = "Login with newly registered user, ToDo List is opened with user's Full Name in the title")
+    public void loginWithNewlyRegisteredUser(){
+        String fullName = "Saige Fuentes";
+        String username = "s_fuentes";
+        String password = "Qwerty123!";
+        LoginScreen loginScreen = UserManagement.register(driver, fullName, username, password);
+        loginScreen.usernameInput.fill(username);
+        loginScreen.passwordInput.fill(password);
+        loginScreen.loginButton.click();
+        ToDoListScreen toDoListScreen = new ToDoListScreen(driver);
+
+        Assert.assertEquals(toDoListScreen.titleText.text(), fullName);
     }
 }

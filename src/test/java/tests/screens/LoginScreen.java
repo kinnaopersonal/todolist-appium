@@ -18,6 +18,4 @@ public class LoginScreen {
         registerButton = new UiElement(driver, AppiumBy.id("go_to_register_button"));
         errorText = new UiElement(driver, AppiumBy.id("login_error"));
     }
-
-
 }
