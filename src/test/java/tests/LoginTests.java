@@ -4,6 +4,7 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import tests.helpers.UserManagement;
+import tests.helpers.driver.DriverManager;
 import tests.helpers.testsRunner.ConfigFactory;
 import tests.screens.LoginScreen;
 import tests.screens.ToDoListScreen;
@@ -25,7 +26,7 @@ public class LoginTests extends BaseTest {
 
     @Test(dataProvider = "loginErrors", description = "Error message is shown when trying to login with incorrect credentials")
     public void loginWithIncorrectCredentials(String testName, String userName, String password, String errorText) {
-        LoginScreen loginScreen = new LoginScreen(driver);
+        LoginScreen loginScreen = new LoginScreen(getDriver());
         loginScreen.usernameInput.fill(userName);
         loginScreen.passwordInput.fill(password);
         loginScreen.loginButton.click();
@@ -35,12 +36,12 @@ public class LoginTests extends BaseTest {
 
     @Test(description = "Login with correct credentials is success, ToDo List is opened with user's Full Name in the title")
     public void loginWithCorrectCredentials(){
-        LoginScreen loginScreen = new LoginScreen(driver);
+        LoginScreen loginScreen = new LoginScreen(getDriver());
         loginScreen.usernameInput.fill(demoUserName);
         loginScreen.passwordInput.fill(demoUserPassword);
         loginScreen.loginButton.click();
 
-        ToDoListScreen toDoListScreen = new ToDoListScreen(driver);
+        ToDoListScreen toDoListScreen = new ToDoListScreen(getDriver());
 
         Assert.assertEquals(toDoListScreen.titleText.text(), demoUserFullName);
     }
@@ -50,11 +51,11 @@ public class LoginTests extends BaseTest {
         String fullName = "Saige Fuentes";
         String username = "s_fuentes";
         String password = "Qwerty123!";
-        LoginScreen loginScreen = UserManagement.register(driver, fullName, username, password);
+        LoginScreen loginScreen = UserManagement.register(getDriver(), fullName, username, password);
         loginScreen.usernameInput.fill(username);
         loginScreen.passwordInput.fill(password);
         loginScreen.loginButton.click();
-        ToDoListScreen toDoListScreen = new ToDoListScreen(driver);
+        ToDoListScreen toDoListScreen = new ToDoListScreen(DriverManager.getDriver());
 
         Assert.assertEquals(toDoListScreen.titleText.text(), fullName);
     }

@@ -10,7 +10,7 @@ import tests.helpers.testsRunner.ConfigFactory;
 
 import java.time.Duration;
 
-public class UiElement {
+public final class UiElement {
     private final AppiumDriver driver;
     private final By locator;
 
