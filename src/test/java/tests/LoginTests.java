@@ -24,6 +24,13 @@ public class LoginTests extends BaseTest {
         };
     }
 
+    @Test(description = "Login screen title is Login")
+    public void loginScreenTitleIsCorrect() {
+        LoginScreen loginScreen = new LoginScreen(getDriver());
+
+        Assert.assertEquals(loginScreen.loginScreenTitle.text(), "Login");
+    }
+
     @Test(dataProvider = "loginErrors", description = "Error message is shown when trying to login with incorrect credentials")
     public void loginWithIncorrectCredentials(String testName, String userName, String password, String errorText) {
         LoginScreen loginScreen = new LoginScreen(getDriver());

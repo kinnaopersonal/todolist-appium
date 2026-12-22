@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -28,8 +29,8 @@ public class LocalConfig implements TestsRunConfig {
     }
 
     @Override
-    public int appiumTimeout() {
-        return Integer.parseInt(getRequired("appium.driver.timeout"));
+    public Duration appiumTimeout() {
+        return Duration.ofSeconds(Integer.parseInt(getRequired("appium.driver.timeout")));
     }
 
     @Override

@@ -8,8 +8,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import tests.helpers.testsRunner.ConfigFactory;
 
-import java.time.Duration;
-
 public final class UiElement {
     private final AppiumDriver driver;
     private final By locator;
@@ -19,8 +17,13 @@ public final class UiElement {
         this.locator = locator;
     }
 
+    public UiElement(AppiumDriver driver, By androidLocator, By iosLocator) {
+        this.driver = driver;
+        this.locator = (driver instanceof AndroidDriver) ? androidLocator : iosLocator;
+    }
+
     private WebElement find() {
-        return new WebDriverWait(driver, Duration.ofSeconds(ConfigFactory.get().appiumTimeout()))
+        return new WebDriverWait(driver, ConfigFactory.get().appiumTimeout())
                 .until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
