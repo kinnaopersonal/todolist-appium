@@ -29,9 +29,9 @@ public class BaseTest {
     public void tearDown(ITestResult result) {
         if (result.getStatus() == ITestResult.FAILURE) {
             saveScreenshot(result.getName());
-            System.out.println("=======TEST FAILED: =======");
+            System.out.println("======= TEST FAILED: =======");
             System.out.println(getDriver().getPageSource());
-            System.out.println("===========================");
+            System.out.println("=========+==================");
         }
         DriverManager.quitDriver();
     }
@@ -56,22 +56,11 @@ public class BaseTest {
         try {
             UiElement waitButton = new UiElement(getDriver(), AppiumBy.id("android:id/aerr_wait"));
             waitButton.click();
+            System.out.println("+++++++++++++++++++++++++++  CLICKED WAIT BUTTON when the app doesn't respond  ++++++++");
         }
         catch (Exception ignored)
         {
 
         }
-        /* try {
-            var waitBtn = getDriver().findElements(
-                    AppiumBy.xpath("//*[@resource-id='android:id/aerr_wait' or @text='Wait']"));
-            if (!waitBtn.isEmpty()) {
-                waitBtn.get(0).click();
-                return;
-            }
-            var close = getDriver().findElements(
-                    AppiumBy.xpath("//*[@resource-id='android:id/aerr_close' or @text='Close app']"));
-            if (!close.isEmpty()) close.get(0).click();
-        } catch (RuntimeException ignored) {
-        } */
     }
 }
