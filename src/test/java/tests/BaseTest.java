@@ -56,7 +56,7 @@ public class BaseTest {
         try {
             UiElement waitButton = new UiElement(getDriver(), AppiumBy.id("android:id/aerr_wait"));
             waitButton.click();
-            System.out.println("+++++++++++++++++++++++++++  CLICKED WAIT BUTTON when the app doesn't respond  ++++++++");
+            System.out.println("+++++++++++++++++++++++++++  CLICKED WAIT BUTTON  ++++++++");
         }
         catch (Exception ignored)
         {

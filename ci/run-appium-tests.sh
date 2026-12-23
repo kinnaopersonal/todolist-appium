@@ -14,11 +14,25 @@ for i in {1..30}; do
   sleep 2
 done
 
+if ! curl -sf http://127.0.0.1:4723/status > /dev/null; then
+  echo "Appium failed to start" >&2
+  exit 1
+fi
+
 if [ "$PLATFORM" = "android" ]; then
   adb wait-for-device
   until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
   sleep 20
+elif [ "$PLATFORM" = "ios" ]; then
+  if [ -n "${SIM_UDID:-}" ]; then
+    xcrun simctl boot "$SIM_UDID" || true
+    xcrun simctl bootstatus "$SIM_UDID" -b
+    sleep 10
+  else
+    echo "SIM_UDID is not set, skipping simulator warm-up"
+  fi
 fi
+
 
 mvn -B test \
   -Dplatform="$PLATFORM" \
