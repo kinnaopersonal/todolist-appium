@@ -28,6 +28,9 @@ public class BaseTest {
     public void tearDown(ITestResult result) {
         if (result.getStatus() == ITestResult.FAILURE) {
             saveScreenshot(result.getName());
+            System.out.println("=======TEST FAILED: =======");
+            System.out.println(getDriver().getPageSource());
+            System.out.println("===========================");
         }
         DriverManager.quitDriver();
     }
@@ -50,13 +53,13 @@ public class BaseTest {
     private void dismissAnrIfPresent() {
         if (ConfigFactory.get().platform().equalsIgnoreCase("ios")) return;
         try {
-            var waitBtn = DriverManager.getDriver().findElements(
+            var waitBtn = getDriver().findElements(
                     AppiumBy.xpath("//*[@resource-id='android:id/aerr_wait' or @text='Wait']"));
             if (!waitBtn.isEmpty()) {
                 waitBtn.get(0).click();
                 return;
             }
-            var close = DriverManager.getDriver().findElements(
+            var close = getDriver().findElements(
                     AppiumBy.xpath("//*[@resource-id='android:id/aerr_close' or @text='Close app']"));
             if (!close.isEmpty()) close.get(0).click();
         } catch (RuntimeException ignored) {

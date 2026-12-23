@@ -47,4 +47,8 @@ public final class UiElement {
         element.click();
         element.sendKeys(value);
     }
+
+    public boolean isDisplayed() {
+        return find().isDisplayed();
+    }
 }

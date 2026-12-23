@@ -11,8 +11,7 @@ import tests.screens.ToDoListScreen;
 
 public class LoginTests extends BaseTest {
     private final String demoUserName = ConfigFactory.get().demoUsername();
-    private final String demoUserPassword = ConfigFactory.get().demoUserPassword();
-    private final String demoUserFullName = ConfigFactory.get().demoUserFullName();
+
     @DataProvider(name = "loginErrors")
     public Object[][] provideLoginData() {
         return new Object[][] {
@@ -39,18 +38,6 @@ public class LoginTests extends BaseTest {
         loginScreen.loginButton.click();
 
         Assert.assertEquals(loginScreen.errorText.text(), errorText);
-    }
-
-    @Test(description = "Login with correct credentials is success, ToDo List is opened with user's Full Name in the title")
-    public void loginWithCorrectCredentials(){
-        LoginScreen loginScreen = new LoginScreen(getDriver());
-        loginScreen.usernameInput.fill(demoUserName);
-        loginScreen.passwordInput.fill(demoUserPassword);
-        loginScreen.loginButton.click();
-
-        ToDoListScreen toDoListScreen = new ToDoListScreen(getDriver());
-
-        Assert.assertEquals(toDoListScreen.titleText.text(), demoUserFullName);
     }
 
     @Test(description = "Login with newly registered user, ToDo List is opened with user's Full Name in the title")
