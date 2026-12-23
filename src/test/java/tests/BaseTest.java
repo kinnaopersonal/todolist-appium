@@ -8,6 +8,7 @@ import org.openqa.selenium.TakesScreenshot;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import tests.helpers.UiElement;
 import tests.helpers.driver.DriverManager;
 import tests.helpers.testsRunner.ConfigFactory;
 import java.io.IOException;
@@ -53,6 +54,14 @@ public class BaseTest {
     private void dismissAnrIfPresent() {
         if (ConfigFactory.get().platform().equalsIgnoreCase("ios")) return;
         try {
+            UiElement waitButton = new UiElement(getDriver(), AppiumBy.id("android:id/aerr_wait"));
+            waitButton.click();
+        }
+        catch (Exception ignored)
+        {
+
+        }
+        /* try {
             var waitBtn = getDriver().findElements(
                     AppiumBy.xpath("//*[@resource-id='android:id/aerr_wait' or @text='Wait']"));
             if (!waitBtn.isEmpty()) {
@@ -63,6 +72,6 @@ public class BaseTest {
                     AppiumBy.xpath("//*[@resource-id='android:id/aerr_close' or @text='Close app']"));
             if (!close.isEmpty()) close.get(0).click();
         } catch (RuntimeException ignored) {
-        }
+        } */
     }
 }
