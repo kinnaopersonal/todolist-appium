@@ -50,7 +50,7 @@ public class CiConfig implements TestsRunConfig {
 
     @Override
     public Optional<String> simulatorUdid() {
-        return Optional.ofNullable(System.getenv("APP_PATH"));
+        return Optional.ofNullable(System.getenv("SIM_UDID"));
     }
 
     @Override
