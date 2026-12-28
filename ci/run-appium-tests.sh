@@ -23,6 +23,7 @@ if [ "$PLATFORM" = "android" ]; then
   adb wait-for-device
   until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
   sleep 20
+  adb shell settings put global hide_error_dialogs 1
 elif [ "$PLATFORM" = "ios" ]; then
   if [ -n "${SIM_UDID:-}" ]; then
     xcrun simctl boot "$SIM_UDID" || true

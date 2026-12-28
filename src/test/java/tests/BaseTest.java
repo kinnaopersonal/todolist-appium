@@ -58,9 +58,9 @@ public class BaseTest {
             waitButton.click();
             System.out.println("+++++++++++++++++++++++++++  CLICKED WAIT BUTTON  ++++++++");
         }
-        catch (Exception ignored)
+        catch (Exception ex)
         {
-
+            System.out.println("ANR click failed: " + ex);
         }
     }
 }
