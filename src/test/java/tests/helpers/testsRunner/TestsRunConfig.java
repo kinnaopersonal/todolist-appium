@@ -13,4 +13,12 @@ public interface TestsRunConfig {
     String demoUsername();
     String demoUserPassword();
     String demoUserFullName();
+
+    default String getSystemProperty(String propertyName) {
+        String value = System.getProperty(propertyName);
+        if (value == null || value.isBlank()) {
+            return  null;
+        }
+        return value.trim();
+    }
 }

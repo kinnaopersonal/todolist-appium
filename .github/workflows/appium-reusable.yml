@@ -28,6 +28,8 @@ jobs:
     env:
       PLATFORM: ${{ inputs.platform }}
       DEMO_USER_PASSWORD: ${{ secrets.DEMO_USER_PASSWORD }}
+      APPIUM_URL: ${{ vars.APPIUM_URL }}
+      APPIUM_DRIVER_TIMEOUT: ${{ vars.APPIUM_DRIVER_TIMEOUT }}
     steps:
       - name: Checkout tests
         uses: actions/checkout@v4

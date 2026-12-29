@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -25,17 +26,17 @@ public class CiConfig implements TestsRunConfig {
 
     @Override
     public String appiumUrl() {
-        return getRequired("appium.url");
+        return Objects.requireNonNullElseGet(getSystemProperty("appium.url"), () -> System.getenv("APPIUM_URL"));
     }
 
     @Override
-    public Duration appiumTimeout() {
-        return Duration.ofSeconds(Integer.parseInt(getRequired("appium.driver.timeout")));
+    public Duration appiumTimeout() {;
+        return Duration.ofSeconds(Integer.parseInt(Objects.requireNonNullElseGet(getSystemProperty("appium.driver.timeout"), () -> System.getenv("APPIUM_DRIVER_TIMEOUT"))));
     }
 
     @Override
     public String platform() {
-        return System.getenv("PLATFORM");
+        return Objects.requireNonNullElseGet(getSystemProperty("platform"), () -> System.getenv("PLATFORM"));
     }
 
     @Override
@@ -45,12 +46,13 @@ public class CiConfig implements TestsRunConfig {
 
     @Override
     public String appPath(String platform) {
-        return System.getenv("APP_PATH");
+        return Objects.requireNonNullElseGet(getSystemProperty("app.path"), () -> System.getenv("APP_PATH"));
     }
 
     @Override
     public Optional<String> simulatorUdid() {
-        return Optional.ofNullable(System.getenv("SIM_UDID"));
+        return Optional.ofNullable(getSystemProperty("sim.udid"))
+                .or(() -> Optional.ofNullable(System.getenv("SIM_UDID")));
     }
 
     @Override

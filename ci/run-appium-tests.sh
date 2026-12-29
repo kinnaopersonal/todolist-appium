@@ -2,20 +2,26 @@
 set -euo pipefail
 : "${PLATFORM:?PLATFORM is required}"
 : "${APP_PATH:?APP_PATH is required}"
+: "${APPIUM_DRIVER_TIMEOUT:?APPIUM_DRIVER_TIMEOUT is required}"
+: "${APPIUM_DRIVER_URL:?APPIUM_DRIVER_URL is required}"
+APPIUM_DRIVER_URL="${APPIUM_DRIVER_URL%/}"
 
-appium --log appium.log --log-level info &
-APPIUM_PID=$!
-trap 'kill $APPIUM_PID 2>/dev/null || true' EXIT
+if [[ "$APPIUM_DRIVER_URL" =~ ^http://(127\.0\.0\.1|localhost):([0-9]+)$ ]]; then
+  appium --port "${BASH_REMATCH[2]}" --log appium.log --log-level info &
+  APPIUM_PID=$!
+  trap 'kill $APPIUM_PID 2>/dev/null || true' EXIT
+fi
 
 for i in {1..30}; do
-  if curl -sf http://127.0.0.1:4723/status > /dev/null; then
-    echo "Appium is up"; break
+  if curl -sf "$APPIUM_DRIVER_URL/status" > /dev/null; then
+    echo "Appium is up"
+    break
   fi
   sleep 2
 done
 
-if ! curl -sf http://127.0.0.1:4723/status > /dev/null; then
-  echo "Appium failed to start" >&2
+if ! curl -sf "$APPIUM_DRIVER_URL/status" > /dev/null; then
+  echo "Appium failed to start: $APPIUM_DRIVER_URL" >&2
   exit 1
 fi
 
@@ -39,4 +45,5 @@ mvn -B test \
   -Dplatform="$PLATFORM" \
   -Dapp.path="$APP_PATH" \
   -Dsim.udid="${SIM_UDID:-}" \
-  -Dappium.url="http://127.0.0.1:4723"
+  -Dappium.url="$APPIUM_DRIVER_URL" \
+  -Dappium.driver.timeout="$APPIUM_DRIVER_TIMEOUT"
