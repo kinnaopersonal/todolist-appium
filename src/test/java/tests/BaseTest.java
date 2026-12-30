@@ -27,13 +27,16 @@ public class BaseTest {
 
     @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
-        if (result.getStatus() == ITestResult.FAILURE) {
-            saveScreenshot(result.getName());
-            System.out.println("======= TEST FAILED: =======");
-            System.out.println(getDriver().getPageSource());
-            System.out.println("=========+==================");
+        try {
+            if (result.getStatus() == ITestResult.FAILURE) {
+                saveScreenshot(result.getName());
+                System.out.println("======= TEST FAILED: =======");
+                System.out.println(getDriver().getPageSource());
+                System.out.println("=========+==================");
+            }
+        } finally {
+            DriverManager.quitDriver();
         }
-        DriverManager.quitDriver();
     }
 
     protected AppiumDriver getDriver() {

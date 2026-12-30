@@ -13,35 +13,36 @@ The same test code runs on **Android (emulator)** and **iOS (simulator)**, both 
 ## How it works
 
 1. The Flutter app is built into an Android `.apk` or an iOS simulator `.app`.
-2. An emulator / simulator is started.
-3. An Appium server is started and listens on `http://127.0.0.1:4723`.
+2. Emulators / simulators are started.
+3. An Appium server is started and listens on `APPIUM_DRIVER_URL`.
 4. `mvn test` runs the TestNG tests, which connect to Appium and drive the app.
 
 `BaseTest` creates an `AndroidDriver` (UiAutomator2) or an `IOSDriver` (XCUITest) depending on the `platform` setting.
-All settings are resolved by `Config` in this order:
+All settings are resolved by `ConfigFactory` depending on local or CI tests run:
 
 ```
--Dkey=value   →   environment variable   →   local.properties   →   default
+-Dkey=value   →   environment variable   →   *.properties
 ```
 
-Because of this, the same code works on a laptop (defaults + `local.properties`) and in CI (environment variables passed by the workflow).
+Because of this, the same code works on a laptop (`local.properties`) and in CI (environment variables passed by the workflow, `ci.properties`).
 
 ## Project layout
 
 ```
 .github/workflows/
-  appium-reusable.yml   # all shared CI logic (build app, start emulator/simulator, run tests)
-  appium-android.yml    # triggers the reusable workflow with platform=android
-  appium-ios.yml        # triggers the reusable workflow with platform=ios
+  appium-reusable.yml            # all shared CI logic (build app, start emulator/simulator, run tests)
+  appium-android.yml             # triggers the reusable workflow with platform=android
+  appium-ios.yml                 # triggers the reusable workflow with platform=ios
 ci/
-  run-appium-tests.sh   # starts Appium, waits for it, runs mvn test (used by CI)
+  run-appium-tests.sh            # starts Appium, waits for it, runs mvn test (used by CI)
 src/test/java/tests/
-  helpers/Congig.java   # settings lookup (system props, env vars, local.properties)
-  BaseTest.java         # driver creation, screenshot on failure
-  ...Test.java          # test classes
+  helpers/testsRunner/*.java     # config rules for local and CI runs
+  BaseTest.java                  # driver creation, screenshot on failure
+  ...Test.java                   # test classes
 src/test/resources/
-  testng.xml            # TestNG suite
-local.properties        # YOUR local credentials (git-ignored, never committed)
+  testng.xml                     # TestNG suite
+local.properties                 # YOUR local credentials (git-ignored, never committed)
+ci.properties                    # CI credentials
 pom.xml
 ```
 
@@ -97,30 +98,18 @@ appium
 ### 4. Provide test credentials
 
 Create `local.properties` in the repo root (see [Test credentials](#test-credentials)).
+Fill it properly.
 
 ### 5. Run the tests
 
-Tell the tests where the app repository is (the default is `../todolist`):
+To run tests in parallel:
 
 ```bash
-# Android
-mvn test -Dplatform=android -Dapp.repo.dir=/path/to/app-repo
-
-# iOS
-mvn test -Dplatform=ios -Dapp.repo.dir=/path/to/app-repo
+DEVICE_UDIDS=emulator-5554,emulator-5556 mvn test
 ```
 
-Optional: set it once in your shell profile (`~/.zshrc`) and drop the flag:
-
-```bash
-export APP_REPO_DIR=/path/to/app-repo
-mvn test -Dplatform=ios
-```
-
-If several Android devices are connected, pick one with `-Dandroid.udid=emulator-5554`.
-To use a specific iOS simulator, pass `-Dios.device.name="iPhone 17 Pro"` (the name must match `xcrun simctl list devices`).
-
-To point at an already built app directly, use `-Dapp.path=/full/path/to/app-debug.apk` (or `Runner.app`).
+Add 2 IDs for Android/ iOS emulators/ simulators. Change platform in the `local.properties` to ios or android accordingly.
+`android.device.name` and `ios.device.name` aren't taken into account when run tests by `mvn` command. They are used when run tests one-by-one or by class.
 
 ## Configuration reference
 

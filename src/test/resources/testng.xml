@@ -1,8 +1,9 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Todo app suite">
-    <test name="Todo tests">
-        <packages>
-            <package name="tests.*"/>
-        </packages>
+<suite name="ParallelSuite" parallel="methods" thread-count="2">
+    <test name="RegressionTests">
+        <classes>
+            <class name="tests.LoginTests"/>
+            <class name="tests.ToDoListTests"/>
+        </classes>
     </test>
 </suite>

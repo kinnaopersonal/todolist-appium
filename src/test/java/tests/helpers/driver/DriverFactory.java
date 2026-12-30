@@ -11,16 +11,16 @@ import java.net.URI;
 import java.time.Duration;
 
 public class DriverFactory {
-    public static AppiumDriver createDriver(String platformName) {
+    public static AppiumDriver createDriver(String platformName, DevicePool.Device device) {
         Platform platform = Platform.fromString(platformName);
         return switch (platform) {
-            case ANDROID -> createAndroidDriver();
-            case IOS -> createIosDriver();
+            case ANDROID -> createAndroidDriver(device);
+            case IOS -> createIosDriver(device);
         };
     }
 
     @SneakyThrows
-    private static AndroidDriver createAndroidDriver() {
+    private static AndroidDriver createAndroidDriver(DevicePool.Device device) {
         var options = new UiAutomator2Options()
                 .setAutomationName("UiAutomator2")
                 .setApp(ConfigFactory.get().appPath("android"))
@@ -29,6 +29,11 @@ public class DriverFactory {
         ConfigFactory.get().deviceName("android")
                 .filter(deviceName -> !deviceName.isBlank())
                 .ifPresent(options::setDeviceName);
+
+        if (!device.udid().isBlank()) {
+            options.setUdid(device.udid());
+        }
+        options.setSystemPort(8200 + device.index());
 
         options.setCapability("appium:settings[disableIdLocatorAutocompletion]", true);
         options.setCapability("appium:ignoreUnimportantViews", true);
@@ -42,7 +47,7 @@ public class DriverFactory {
     }
 
     @SneakyThrows
-    private static IOSDriver createIosDriver() {
+    private static IOSDriver createIosDriver(DevicePool.Device device) {
         var options = new XCUITestOptions()
                 .setAutomationName("XCUITest")
                 .setApp(ConfigFactory.get().appPath("ios"))
@@ -53,9 +58,11 @@ public class DriverFactory {
                 .filter(deviceName -> !deviceName.isBlank())
                 .ifPresent(options::setDeviceName);
 
-        ConfigFactory.get().simulatorUdid()
-                .filter(udid -> !udid.isBlank())
-                .ifPresent(options::setUdid);
+        if (!device.udid().isBlank()) {
+            options.setUdid(device.udid());
+        }
+        options.setWdaLocalPort(8100 + device.index());
+        options.setDerivedDataPath("target/wda-" + device.index());
 
         options.setCapability("appium:simulatorStartupTimeout", 600_000);
         options.setCapability("appium:shutdownOtherSimulators", false);

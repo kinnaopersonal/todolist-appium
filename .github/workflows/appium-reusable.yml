@@ -90,12 +90,14 @@ jobs:
         if: inputs.platform == 'ios'
         timeout-minutes: 15
         run: |
-          UDID=$(xcrun simctl list devices available -j | jq -r \
-            '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          echo "Using simulator: $UDID"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          UDIDS=$(xcrun simctl list devices available -j | jq -r \
+            '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0:2] | map(.udid) | join(",")')
+          echo "Using simulators: $UDIDS"
+          for udid in ${UDIDS//,/ }; do
+            xcrun simctl boot "$udid"
+            xcrun simctl bootstatus "$udid" -b
+          done
+          echo "DEVICE_UDIDS=$UDIDS" >> "$GITHUB_ENV"
 
       # ---------- Appium ----------
       - name: Install Appium
@@ -108,6 +110,8 @@ jobs:
           fi
 
       - name: Run tests (Android emulator)
+        env:
+          DEVICE_UDIDS: emulator-5554,emulator-5556
         if: inputs.platform == 'android'
         uses: reactivecircus/android-emulator-runner@v2
         with:
